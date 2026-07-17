@@ -485,68 +485,270 @@ const FlyingDove = () => {
 };
 
 const GearLoader = ({ setIsLoading }: { setIsLoading: (loading: boolean) => void, key?: React.Key }) => {
-  const [phase, setPhase] = useState(0);
-  // 0 = start  |  1 = logo sliding in  |  2 = logo expanding + fade out
+  const [phase, setPhase] = useState<'closed' | 'opening' | 'done'>('closed');
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
-    const t0 = setTimeout(() => setPhase(1), 60);    // paint off-screen first, then slide
-    const t1 = setTimeout(() => setPhase(2), 1200);  // slide done + brief hold → expand
+    
+    // Phase 1: Keep gates closed for boot sequence, then start opening
+    const t1 = setTimeout(() => {
+      setPhase('opening');
+    }, 2000);
+
+    // Phase 2: Complete the animation and clean up loader
     const t2 = setTimeout(() => {
+      setPhase('done');
       setIsLoading(false);
       document.body.style.overflow = "auto";
-    }, 2900);
+    }, 3500);
+
     return () => {
-      clearTimeout(t0); clearTimeout(t1); clearTimeout(t2);
+      clearTimeout(t1);
+      clearTimeout(t2);
       document.body.style.overflow = "auto";
     };
   }, [setIsLoading]);
 
-  return (
-    <>
-      {/* ── Black overlay: stays solid until logo expands, then fades away ── */}
-      <div
-        style={{
-          position: 'fixed', inset: 0, zIndex: 9998,
-          backgroundColor: '#0d0d0d',
-          pointerEvents: 'none',
-          opacity: phase >= 2 ? 0 : 1,
-          transition: phase >= 2 ? 'opacity 1.5s cubic-bezier(0.4, 0, 0.2, 1) 0.1s' : 'none',
-        }}
-      />
+  if (phase === 'done') return null;
 
-      {/* ── Logo: slides from left → centers → zooms to fill screen → fades ── */}
-      <div
+  // Ultra-premium ease-in-out curve for buttery transitions
+  const SILKY_EASE = [0.87, 0, 0.13, 1];
+
+  return (
+    <div className="fixed inset-0 z-[9999] flex pointer-events-none overflow-hidden select-none">
+      
+      {/* ── Left Gate ── */}
+      <motion.div
+        initial={{ x: "0%" }}
+        animate={phase === 'opening' ? { x: "-100%" } : { x: "0%" }}
+        transition={{ duration: 1.4, ease: SILKY_EASE }}
+        className="absolute top-0 left-0 w-1/2 h-full bg-forge-black pointer-events-auto border-r border-amber-fire/10 overflow-hidden"
         style={{
-          position: 'fixed', inset: 0, zIndex: 9999,
-          display: 'flex', alignItems: 'center', justifyContent: 'center',
-          pointerEvents: 'none', overflow: 'hidden',
-          // Fade the logo out slightly after it starts expanding
-          opacity: phase >= 2 ? 0 : 1,
-          transition: phase >= 2 ? 'opacity 1.4s ease-in 0.15s' : 'none',
+          boxShadow: 'inset -20px 0 40px rgba(0,0,0,0.8)',
+          willChange: 'transform'
         }}
       >
-        <img
-          src="/logo.png"
-          alt="MHA Tactical"
+        {/* Grid dots background */}
+        <div className="absolute inset-0 bg-[radial-gradient(#ffffff02_1px,transparent_1px)] [background-size:20px_20px]" />
+
+        {/* Grain Overlay */}
+        <div 
+          className="absolute inset-0 opacity-[0.03] pointer-events-none mix-blend-overlay"
           style={{
-            width: 260, height: 'auto', objectFit: 'contain',
-            willChange: 'transform',
-            // Phase 0: off-screen left
-            // Phase 1: slide in to center (fast, smooth ease-out)
-            // Phase 2: zoom up — logo appears to expand INTO the page
-            transform:
-              phase === 0 ? 'translateX(-120vw) scale(0.9)' :
-                phase === 1 ? 'translateX(0) scale(1)' :
-                  'translateX(0) scale(22)',
-            transition:
-              phase === 1 ? 'transform 0.8s cubic-bezier(0.16, 1, 0.3, 1)' :
-                phase === 2 ? 'transform 1.6s cubic-bezier(0.4, 0, 0.6, 1)' :
-                  'none',
+            backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`
           }}
         />
+
+        {/* Slow-moving smoke clouds */}
+        <motion.div
+          animate={{
+            x: [-15, 15, -15],
+            y: [-10, 10, -10],
+            scale: [1, 1.05, 1],
+          }}
+          transition={{
+            duration: 8,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+          className="absolute inset-0 bg-[radial-gradient(circle_at_40%_30%,rgba(255,106,0,0.06),transparent_65%)] blur-[40px]"
+        />
+        <motion.div
+          animate={{
+            x: [15, -15, 15],
+            y: [10, -10, 10],
+            scale: [1.05, 1, 1.05],
+          }}
+          transition={{
+            duration: 10,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+          className="absolute inset-0 bg-[radial-gradient(circle_at_60%_70%,rgba(255,106,0,0.04),transparent_65%)] blur-[45px]"
+        />
+
+        {/* Floating glowing sparks */}
+        {[...Array(6)].map((_, i) => (
+          <motion.div
+            key={i}
+            className="absolute w-1 h-1 rounded-full bg-amber-fire"
+            style={{
+              left: `${15 + i * 14}%`,
+              bottom: `${10 + (i % 3) * 15}%`,
+              boxShadow: '0 0 6px #ff6a00, 0 0 12px #ff6a00',
+            }}
+            animate={{
+              y: [0, -400],
+              x: [0, (i % 2 === 0 ? 15 : -15)],
+              opacity: [0, 0.7, 0],
+              scale: [0.7, 1.1, 0.7],
+            }}
+            transition={{
+              duration: 3.5 + (i % 3),
+              repeat: Infinity,
+              delay: i * 0.5,
+              ease: "easeInOut",
+            }}
+          />
+        ))}
+        
+        {/* Seam line glow */}
+        <motion.div 
+          animate={phase === 'opening' ? { opacity: 0 } : { opacity: [0.3, 0.8, 0.3] }}
+          transition={{ duration: 2, repeat: Infinity }}
+          className="absolute top-0 right-0 w-[2px] h-full bg-gradient-to-b from-transparent via-amber-fire to-transparent shadow-[0_0_8px_#ff6a00]"
+        />
+      </motion.div>
+
+      {/* ── Right Gate ── */}
+      <motion.div
+        initial={{ x: "0%" }}
+        animate={phase === 'opening' ? { x: "100%" } : { x: "0%" }}
+        transition={{ duration: 1.4, ease: SILKY_EASE }}
+        className="absolute top-0 right-0 w-1/2 h-full bg-forge-black pointer-events-auto border-l border-amber-fire/10 overflow-hidden"
+        style={{
+          boxShadow: 'inset 20px 0 40px rgba(0,0,0,0.8)',
+          willChange: 'transform'
+        }}
+      >
+        {/* Grid dots background */}
+        <div className="absolute inset-0 bg-[radial-gradient(#ffffff02_1px,transparent_1px)] [background-size:20px_20px]" />
+
+        {/* Grain Overlay */}
+        <div 
+          className="absolute inset-0 opacity-[0.03] pointer-events-none mix-blend-overlay"
+          style={{
+            backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E")`
+          }}
+        />
+
+        {/* Slow-moving smoke clouds */}
+        <motion.div
+          animate={{
+            x: [15, -15, 15],
+            y: [-10, 10, -10],
+            scale: [1.05, 1, 1.05],
+          }}
+          transition={{
+            duration: 9,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+          className="absolute inset-0 bg-[radial-gradient(circle_at_30%_70%,rgba(255,106,0,0.05),transparent_65%)] blur-[40px]"
+        />
+        <motion.div
+          animate={{
+            x: [-15, 15, -15],
+            y: [10, -10, 10],
+            scale: [1, 1.05, 1],
+          }}
+          transition={{
+            duration: 11,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+          className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(255,106,0,0.05),transparent_65%)] blur-[45px]"
+        />
+
+        {/* Floating glowing sparks */}
+        {[...Array(6)].map((_, i) => (
+          <motion.div
+            key={i}
+            className="absolute w-1 h-1 rounded-full bg-amber-fire"
+            style={{
+              right: `${15 + i * 14}%`,
+              bottom: `${15 + (i % 3) * 12}%`,
+              boxShadow: '0 0 6px #ff6a00, 0 0 12px #ff6a00',
+            }}
+            animate={{
+              y: [0, -420],
+              x: [0, (i % 2 === 0 ? -12 : 12)],
+              opacity: [0, 0.7, 0],
+              scale: [0.7, 1.1, 0.7],
+            }}
+            transition={{
+              duration: 3.2 + (i % 3) * 0.8,
+              repeat: Infinity,
+              delay: i * 0.4 + 0.2,
+              ease: "easeInOut",
+            }}
+          />
+        ))}
+
+        {/* Seam line glow */}
+        <motion.div 
+          animate={phase === 'opening' ? { opacity: 0 } : { opacity: [0.3, 0.8, 0.3] }}
+          transition={{ duration: 2, repeat: Infinity }}
+          className="absolute top-0 left-0 w-[2px] h-full bg-gradient-to-b from-transparent via-amber-fire to-transparent shadow-[0_0_8px_#ff6a00]"
+        />
+      </motion.div>
+
+      {/* ── Right-Swiping Circle Ring HUD ── */}
+      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={
+            phase === 'opening' 
+              ? { x: "100vw", opacity: 0, scale: 0.85 } 
+              : { opacity: 1, scale: 1, x: 0 }
+          }
+          transition={{
+            opacity: { duration: 0.8, ease: "easeOut" },
+            scale: { duration: 0.8, ease: "easeOut" },
+            x: { duration: 1.3, ease: SILKY_EASE, delay: 0.05 },
+            default: { duration: 1.3 }
+          }}
+          className="relative w-[340px] h-[340px] flex items-center justify-center"
+          style={{ willChange: 'transform' }}
+        >
+          {/* Outer rotating dashed ring */}
+          <motion.div 
+            animate={{ rotate: 360 }}
+            transition={{ duration: 12, repeat: Infinity, ease: "linear" }}
+            className="absolute inset-0 border border-dashed border-amber-fire/30 rounded-full"
+          />
+          {/* Inner counter-rotating dashed ring */}
+          <motion.div 
+            animate={{ rotate: -360 }}
+            transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+            className="absolute inset-6 border border-dashed border-white/10 rounded-full"
+          />
+          {/* Middle double-line accent ring */}
+          <div className="absolute inset-12 border border-double border-amber-fire/15 rounded-full" />
+        </motion.div>
       </div>
-    </>
+
+      {/* ── Left-Swiping Centered Logo ── */}
+      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9, y: 10 }}
+          animate={
+            phase === 'opening' 
+              ? { x: "-100vw", opacity: 0, scale: 0.85 } 
+              : { opacity: 1, scale: 1, y: 0 }
+          }
+          transition={{
+            opacity: { duration: 0.8, ease: "easeOut" },
+            scale: { duration: 0.8, ease: "easeOut" },
+            x: { duration: 1.3, ease: SILKY_EASE, delay: 0.05 },
+            default: { duration: 1.3 }
+          }}
+          className="relative flex flex-col items-center gap-6"
+          style={{ willChange: 'transform' }}
+        >
+          <div className="relative p-6">
+            <div className="absolute inset-0 bg-amber-fire/5 blur-3xl rounded-full animate-pulse" />
+            <img
+              src="/logo.png"
+              alt="MHA Tactical"
+              className="w-[280px] h-auto object-contain relative z-10 drop-shadow-[0_0_30px_rgba(255,106,0,0.4)]"
+            />
+          </div>
+
+        </motion.div>
+      </div>
+
+    </div>
   );
 };
 
