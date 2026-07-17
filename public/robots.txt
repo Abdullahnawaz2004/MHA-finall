@@ -1,0 +1,35 @@
+# ─── MHA Industry — robots.txt ────────────────────────────────────────────────
+# https://mhaindustry.com/robots.txt
+#
+# Instructs search engine crawlers which pages to index.
+# All public pages are open; private/utility paths are blocked.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Allow all major search engines
+User-agent: *
+Allow: /
+
+# Block crawling of internal utility and build paths
+Disallow: /src/
+Disallow: /node_modules/
+Disallow: /.git/
+Disallow: /dist/
+Disallow: /.env
+
+# Allow Googlebot specifically (redundant but explicit)
+User-agent: Googlebot
+Allow: /
+
+# Allow Google's image crawler for product images
+User-agent: Googlebot-Image
+Allow: /
+
+# Allow Bingbot
+User-agent: Bingbot
+Allow: /
+
+# Crawl delay — polite to server (optional, Google ignores this but others respect it)
+Crawl-delay: 5
+
+# ─── Sitemap Location ─────────────────────────────────────────────────────────
+Sitemap: https://mhaindustry.com/sitemap.xml

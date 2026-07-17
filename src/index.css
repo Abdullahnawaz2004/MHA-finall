@@ -1,0 +1,225 @@
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Mono:wght@300;400;500&display=swap&display=swap');
+@import url('https://fonts.cdnfonts.com/css/garet&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-forge-black: #0d0d0d;
+  --color-steel-dark: #1a1a1a;
+  --color-steel-gray: #c0c8d0;
+  --color-amber-fire: #ff7300;
+  --color-amber-dim: #cc5c00;
+  --color-brand-accent: #ff7300;
+  --color-brand-black: #0d0d0d;
+  --color-white-pure: #f5f5f0;
+  --color-rust-red: #c0392b;
+  --color-blueprint-blue: #0a1628;
+
+  --font-display: 'Bebas Neue', cursive;
+  --font-sans: 'Garet', 'DM Sans', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+  --font-garet: 'Garet', sans-serif;
+
+  --glow-orange: 0 0 20px rgba(255, 115, 0, 0.4);
+  --glow-orange-strong: 0 0 40px rgba(255, 115, 0, 0.6);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-forge-black);
+  }
+
+  body {
+    @apply bg-forge-black text-steel-gray font-sans font-light antialiased overflow-x-hidden selection:bg-amber-fire selection:text-forge-black;
+    /* Prevent layout shift during font load */
+    font-display: swap;
+    /* GPU-composited text rendering */
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeSpeed;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-display text-white-pure uppercase tracking-wider;
+  }
+
+  section {
+    @apply relative py-24;
+    /* Defer painting of off-screen sections — major perf win on long pages */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 600px;
+  }
+}
+
+@layer components {
+  /* Texture Overlays removed for performance */
+  .noise-overlay {
+    display: none;
+  }
+
+  /* Diagonal Dividers */
+  .diagonal-cut-bottom {
+    clip-path: polygon(0 0, 100% 0, 100% 96%, 0 100%);
+  }
+
+  .diagonal-cut-top {
+    clip-path: polygon(0 4%, 100% 0, 100% 100%, 0 100%);
+  }
+
+  /* Buttons */
+  .btn-industrial {
+    @apply relative inline-flex items-center justify-center px-8 py-3 font-display text-xl tracking-widest uppercase transition-all duration-300 transform -skew-x-12 hover:skew-x-0 overflow-hidden;
+    background-color: var(--color-amber-fire);
+    color: var(--color-forge-black);
+  }
+
+  .btn-industrial span {
+    @apply transform skew-x-12 transition-transform duration-300;
+  }
+  
+  .btn-industrial:hover span {
+    @apply skew-x-0;
+  }
+
+  .btn-outline {
+    @apply border border-steel-gray text-steel-gray hover:border-amber-fire hover:text-amber-fire px-8 py-3 font-display text-xl tracking-widest uppercase transition-all duration-300;
+  }
+
+  /* Forms */
+  .blueprint-input {
+    @apply w-full bg-transparent border-b border-steel-gray/30 py-3 text-white-pure font-sans focus:outline-none focus:border-amber-fire transition-colors;
+  }
+
+  /* Typography Utilities */
+  .spec-label {
+    @apply font-mono text-[10px] uppercase tracking-tighter text-amber-fire/60;
+  }
+
+  .technical-annotation {
+    @apply font-mono text-xs text-steel-gray/50 uppercase;
+  }
+
+  /* Colorized Logo Utility */
+  .theme-logo {
+    @apply inline-block;
+    mask-size: contain;
+    -webkit-mask-size: contain;
+    mask-repeat: no-repeat;
+    -webkit-mask-repeat: no-repeat;
+    mask-position: center;
+    -webkit-mask-position: center;
+    background-color: var(--color-amber-fire);
+  }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-forge-black);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-steel-dark);
+  border: 2px solid var(--color-forge-black);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-amber-dim);
+}
+
+/* Blueprint Grid */
+.blueprint-grid {
+  background-image: 
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.blueprint-grid-fine {
+  background-image: 
+    linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-size: 8px 8px;
+}
+
+/* Eye-Catching Animations */
+@keyframes scanline {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { 
+    text-shadow: 0 0 5px rgba(255, 106, 0, 0.4);
+  }
+  50% { 
+    text-shadow: 0 0 15px rgba(255, 106, 0, 0.8);
+  }
+}
+
+.animate-glow {
+  animation: pulse-glow 3s ease-in-out infinite;
+  will-change: text-shadow;
+}
+
+.scanline {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 10px;
+  background: linear-gradient(to bottom, transparent, rgba(255, 106, 0, 0.05), transparent);
+  opacity: 0.5;
+  pointer-events: none;
+  z-index: 9999;
+  animation: scanline 8s linear infinite;
+  will-change: transform;
+}
+
+@keyframes text-flicker {
+  0%, 19.9%, 22%, 62.9%, 64%, 64.9%, 70%, 100% { opacity: 1; }
+  20%, 21.9%, 63%, 63.9%, 65%, 69.9% { opacity: 0.4; }
+}
+
+.animate-flicker {
+  animation: text-flicker 4s linear infinite;
+}
+
+.industrial-border {
+  position: relative;
+}
+
+.industrial-border::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  right: -2px;
+  bottom: -2px;
+  border: 1px solid var(--color-amber-fire);
+  opacity: 0.2;
+  pointer-events: none;
+  clip-path: polygon(0 0, 20px 0, 20px 2px, 2px 2px, 2px 20px, 0 20px, 0 0, 100% 0, 100% 20px, calc(100% - 2px) 20px, calc(100% - 2px) 2px, calc(100% - 20px) 2px, calc(100% - 20px) 0, 100% 0, 100% 100%, calc(100% - 20px) 100%, calc(100% - 20px) calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) calc(100% - 20px), 100% calc(100% - 20px), 100% 100%, 0 100%, 0 calc(100% - 20px), 2px calc(100% - 20px), 2px calc(100% - 2px), 20px calc(100% - 2px), 20px 100%, 0 100%);
+}
+
+/* ─── Performance: GPU compositing hints ─────────────────────────────────── */
+/* Promote animated elements to their own compositor layer */
+.transform-gpu {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* Reduce motion for users who prefer it — accessibility + perf */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .scanline {
+    display: none;
+  }
+}
